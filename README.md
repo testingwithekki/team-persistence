@@ -1,9 +1,20 @@
-# Persistence team sample
+# Persistence team sample (`team-persistence`)
 
-Three small Playwright tests cover task persistence in [Playwright's TodoMVC demo](https://demo.playwright.dev/todomvc/). They provide a third workload for the shared CI runner.
+Three focused Playwright tests covering task persistence in [Playwright's TodoMVC demo](https://demo.playwright.dev/todomvc/). This repository acts as the third of three independent QA team workloads running on the shared [`ci-platform`](https://github.com/testingwithekki/ci-platform) infrastructure.
 
-This is a **public** repository under `testingwithekki`. Its workflow calls the shared workflow in [`ci-platform`](https://github.com/testingwithekki/ci-platform), which targets the organization's `qa-playwright` runner. Self-hosted jobs run only on trusted `main` pushes or manual dispatch; the workflow has no pull-request trigger.
+## Workflows
 
-The [experiment log](https://github.com/testingwithekki/ci-platform/blob/main/EXPERIMENT.md) shows this team's completed run. The workflow was disabled after the lab VM was disposed; re-enable it only after registering a new trusted runner.
+This is a **public** repository under [`testingwithekki`](https://github.com/testingwithekki). Neither workflow triggers on pull requests so untrusted fork PRs cannot execute on self-hosted runners.
 
-Run locally with `npm ci`, `npx playwright install chromium`, and `npm test`. If the browser download is unavailable but Chrome is installed, set `PLAYWRIGHT_USE_INSTALLED_CHROME=1` for the local test command.
+- **v2 (`qa-platform-v2.yml`):** Calls [`ci-platform/.github/workflows/playwright-v2.yml`](https://github.com/testingwithekki/ci-platform/blob/main/.github/workflows/playwright-v2.yml) via manual `workflow_dispatch` on ephemeral one-job JIT Compute Engine runners (`qa-platform-v2`) and archives reports/traces to a private team GCS bucket via GitHub OIDC. See [`EXPERIMENT-V2.md`](https://github.com/testingwithekki/ci-platform/blob/main/EXPERIMENT-V2.md) for live run evidence.
+- **v1 (`playwright.yml`, archived/disabled):** Called the single-VM `qa-playwright` runner during the initial baseline queueing experiment. See [`EXPERIMENT.md`](https://github.com/testingwithekki/ci-platform/blob/main/EXPERIMENT.md) for results and disposal proof.
+
+## Run locally
+
+```bash
+npm ci
+npx playwright install chromium
+npm test
+```
+
+If browser downloads are unavailable and Chrome is already installed locally, set `PLAYWRIGHT_USE_INSTALLED_CHROME=1`. Set `DEMO_FAIL=true` to intentionally trigger a failure for trace/report verification.
